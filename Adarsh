@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyTube - Your Study Companion</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg-primary:#0a0f0a;--bg-secondary:#0d1f0d;--bg-card:#112211;--bg-hover:#1a331a;--border:#1a4a1a;--border-hover:#2d8a2d;--accent:#22c55e;--accent-dark:#16a34a;--accent-light:#4ade80;--text-primary:#f0fdf4;--text-secondary:#86efac;--text-muted:#4ade80;--danger:#dc2626;--warning:#ca8a04}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg-primary)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent-dark)}
+.navbar{position:fixed;top:0;left:0;right:0;height:64px;background:linear-gradient(135deg,#052e16 0%,#064e3b 100%);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:1000;gap:16px}
+.logo-area{display:flex;align-items:center;gap:12px;cursor:pointer;min-width:180px}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px rgba(34,197,94,0.3)}
+.logo-icon i{color:white;font-size:20px}
+.logo-text{font-size:22px;font-weight:800;background:linear-gradient(90deg,var(--accent-light),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.search-bar{flex:1;max-width:700px;display:flex;align-items:center;background:var(--bg-secondary);border:1px solid var(--border);border-radius:24px;overflow:hidden;transition:all 0.3s}
+.search-bar:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(34,197,94,0.15)}
+.search-bar input{flex:1;background:transparent;border:none;padding:10px 20px;color:var(--text-primary);font-size:15px;outline:none}
+.search-bar input::placeholder{color:#3f7a3f}
+.search-btn{background:var(--bg-hover);border:none;padding:10px 24px;color:var(--text-secondary);cursor:pointer;font-size:16px;border-left:1px solid var(--border);transition:0.2s}
+.search-btn:hover{background:var(--border-hover);color:white}
+.nav-right{display:flex;align-items:center;gap:20px;min-width:200px;justify-content:flex-end}
+.clock-display{font-family:'Courier New',monospace;font-size:18px;font-weight:700;color:var(--accent-light);background:var(--bg-secondary);padding:6px 14px;border-radius:8px;border:1px solid var(--border);letter-spacing:1px}
+.user-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent-dark),var(--accent));display:flex;align-items:center;justify-content:center;font-weight:700;color:white;cursor:pointer;border:2px solid var(--border-hover)}
+.app-layout{display:flex;margin-top:64px;min-height:calc(100vh - 64px)}
+.sidebar{width:260px;background:var(--bg-secondary);border-right:1px solid var(--border);padding:16px 12px;position:fixed;top:64px;bottom:0;left:0;overflow-y:auto;transition:transform 0.3s;z-index:100}
+.sidebar.collapsed{transform:translateX(-100%)}
+.nav-item{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:10px;cursor:pointer;transition:all 0.2s;color:var(--text-secondary);font-size:15px;font-weight:500;margin-bottom:4px}
+.nav-item:hover{background:var(--bg-hover);color:var(--text-primary)}
+.nav-item.active{background:linear-gradient(90deg,rgba(34,197,94,0.15),transparent);color:var(--accent-light);border-left:3px solid var(--accent)}
+.nav-item i{width:24px;text-align:center;font-size:18px}
+.sidebar-divider{height:1px;background:var(--border);margin:16px 8px}
+.sidebar-section-title{padding:0 16px;font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.mini-cal{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:12px;margin:16px 8px}
+.mini-cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mini-cal-header span{font-weight:700;color:var(--accent-light);font-size:14px}
+.mini-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px}
+.mini-cal-grid .day-label{color:var(--accent);font-weight:600;padding:4px 0}
+.mini-cal-grid .day{padding:4px 0;border-radius:4px;color:var(--text-secondary);cursor:pointer}
+.mini-cal-grid .day:hover{background:var(--bg-hover)}
+.mini-cal-grid .day.today{background:var(--accent);color:white;font-weight:700}
+.main-content{flex:1;margin-left:260px;padding:24px;min-height:calc(100vh - 64px)}
+.section{display:none;animation:fadeIn 0.3s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.hero-banner{background:linear-gradient(135deg,#064e3b 0%,#065f46 50%,#047857 100%);border-radius:16px;padding:32px;margin-bottom:24px;border:1px solid var(--border-hover);position:relative;overflow:hidden}
+.hero-banner::before{content:'';position:absolute;top:-50%;right:-10%;width:300px;height:300px;background:radial-gradient(circle,rgba(74,222,128,0.1) 0%,transparent 70%)}
+.hero-banner h1{font-size:28px;font-weight:800;margin-bottom:8px;position:relative}
+.hero-banner p{color:var(--text-secondary);font-size:16px;position:relative}
+.chips-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:20px}
+.chip{padding:8px 18px;border-radius:20px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:0.2s}
+.chip:hover{background:var(--bg-hover);border-color:var(--border-hover)}
+.chip.active{background:var(--accent);color:white;border-color:var(--accent)}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.video-card{background:var(--bg-card);border-radius:14px;overflow:hidden;border:1px solid var(--border);cursor:pointer;transition:all 0.3s}
+.video-card:hover{transform:translateY(-4px);border-color:var(--border-hover);box-shadow:0 10px 30px rgba(0,0,0,0.4),0 0 20px rgba(34,197,94,0.08)}
+.video-thumb{position:relative;width:100%;aspect-ratio:16/9;background:var(--bg-hover);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.video-thumb img{width:100%;height:100%;object-fit:cover}
+.play-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;opacity:0;transition:0.3s}
+.video-card:hover .play-overlay{opacity:1}
+.play-overlay i{font-size:48px;color:var(--accent);filter:drop-shadow(0 0 10px rgba(34,197,94,0.5))}
+.video-duration{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.85);color:white;padding:3px 8px;border-radius:4px;font-size:12px;font-weight:600}
+.video-info{padding:14px}
+.video-title{font-size:15px;font-weight:600;line-height:1.4;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.video-meta{color:var(--text-muted);font-size:13px;display:flex;align-items:center;gap:8px}
+.video-actions{display:flex;gap:8px;margin-top:10px}
+.btn-sm{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;border:none;cursor:pointer;transition:0.2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--accent-dark);color:white}
+.btn-primary:hover{background:var(--accent)}
+.btn-secondary{background:var(--bg-hover);color:var(--text-secondary);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--border);color:white}
+.btn-danger{background:rgba(220,38,38,0.2);color:#fca5a5;border:1px solid rgba(220,38,38,0.3)}
+.btn-danger:hover{background:rgba(220,38,38,0.3)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:none;align-items:center;justify-content:center;z-index:2000;padding:20px}
+.modal-overlay.active{display:flex}
+.modal-content{background:var(--bg-secondary);border-radius:16px;width:100%;max-width:1000px;border:1px solid var(--border);overflow:hidden;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}
+.modal-header h3{font-size:18px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--text-secondary);font-size:24px;cursor:pointer;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:0.2s}
+.modal-close:hover{background:var(--bg-hover);color:white}
+.video-player-wrap{position:relative;padding-bottom:56.25%;background:black}
+.video-player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
+.modal-actions{padding:16px 20px;display:flex;gap:12px}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.page-header h2{font-size:24px;font-weight:800}
+.folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.folder-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:all 0.3s;position:relative}
+.folder-card:hover{border-color:var(--border-hover);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+.folder-icon{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#14532d,#166534);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.folder-icon i{font-size:24px;color:var(--accent-light)}
+.folder-card h3{font-size:17px;font-weight:700;margin-bottom:4px}
+.folder-card p{color:var(--text-muted);font-size:13px}
+.folder-files{margin-top:12px}
+.file-tag{display:inline-flex;align-items:center;gap:6px;background:var(--bg-secondary);border:1px solid var(--border);padding:6px 12px;border-radius:6px;font-size:12px;color:var(--text-secondary);margin:4px 4px 0 0}
+.file-tag i{font-size:10px;color:var(--accent)}
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:20px;color:var(--text-muted);font-size:14px}
+.breadcrumb a{color:var(--accent);text-decoration:none;cursor:pointer}
+.breadcrumb a:hover{text-decoration:underline}
+.note-editor{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.note-editor input,.note-editor textarea{width:100%;background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:12px 16px;color:var(--text-primary);font-size:15px;outline:none;margin-bottom:12px;font-family:inherit}
+.note-editor input:focus,.note-editor textarea:focus{border-color:var(--accent)}
+.note-editor textarea{min-height:120px;resize:vertical}
+.toolbar{display:flex;gap:6px;padding:8px;background:var(--bg-secondary);border-radius:8px;margin-bottom:12px;flex-wrap:wrap}
+.toolbar button{background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;transition:0.2s}
+.toolbar button:hover{background:var(--bg-hover);color:white}
+.notes-list{display:flex;flex-direction:column;gap:10px}
+.note-item{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;justify-content:space-between;align-items:flex-start;transition:0.2s}
+.note-item:hover{border-color:var(--border-hover)}
+.note-item-content h4{font-size:15px;font-weight:600;margin-bottom:4px}
+.note-item-content p{color:var(--text-muted);font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note-item-date{color:var(--accent);font-size:11px;margin-top:6px}
+.note-actions{display:flex;gap:6px}
+.notepad-container{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.notepad-toolbar{display:flex;gap:4px;padding:10px 14px;background:var(--bg-secondary);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.notepad-toolbar button,.notepad-toolbar select{background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;transition:0.2s}
+.notepad-toolbar button:hover,.notepad-toolbar select:hover{background:var(--bg-hover);color:white}
+#notepadArea{min-height:400px;padding:24px;outline:none;font-size:16px;line-height:1.7;color:var(--text-primary)}
+#notepadArea:empty::before{content:'Start typing your notes here...';color:#3f7a3f}
+.syllabus-form{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:24px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;color:var(--text-secondary);font-size:14px;font-weight:600;margin-bottom:8px}
+.form-group input,.form-group textarea,.form-group select{width:100%;background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text-primary);font-size:15px;outline:none;font-family:inherit}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent)}
+.form-group textarea{min-height:160px;resize:vertical}
+.syllabus-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px;transition:0.2s}
+.syllabus-card:hover{border-color:var(--border-hover)}
+.syllabus-card h4{font-size:16px;font-weight:700;color:var(--accent-light);margin-bottom:6px}
+.syllabus-card .topics-preview{color:var(--text-muted);font-size:13px;line-height:1.6;white-space:pre-line}
+.syllabus-card .meta{display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--accent)}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.tool-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:24px}
+.tool-card h3{font-size:17px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px;color:var(--accent-light)}
+.tool-card h3 i{color:var(--accent)}
+.calc-display{background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:right;font-size:28px;font-family:'Courier New',monospace;font-weight:700;color:var(--accent-light);margin-bottom:12px;letter-spacing:2px;min-height:60px;word-break:break-all}
+.calc-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-buttons button{padding:16px;border-radius:10px;border:none;font-size:18px;font-weight:600;cursor:pointer;transition:0.15s}
+.calc-num{background:var(--bg-secondary);color:var(--text-primary)}
+.calc-num:hover{background:var(--bg-hover)}
+.calc-op{background:#14532d;color:var(--accent-light)}
+.calc-op:hover{background:#166534}
+.calc-eq{background:var(--accent);color:white;grid-row:span 2}
+.calc-eq:hover{background:var(--accent-light)}
+.calc-clear{background:rgba(220,38,38,0.2);color:#fca5a5}
+.calc-clear:hover{background:rgba(220,38,38,0.3)}
+.timer-display{font-size:64px;font-family:'Courier New',monospace;font-weight:800;color:var(--accent);text-align:center;margin:20px 0;text-shadow:0 0 30px rgba(34,197,94,0.2);letter-spacing:4px}
+.timer-presets{display:flex;gap:8px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.timer-presets button{padding:8px 16px;border-radius:20px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-secondary);font-size:13px;cursor:pointer;transition:0.2s}
+.timer-presets button:hover{border-color:var(--accent);color:var(--accent-light)}
+.timer-controls{display:flex;gap:12px;justify-content:center}
+.timer-controls button{padding:12px 32px;border-radius:10px;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:0.2s}
+.btn-start{background:var(--accent);color:white}
+.btn-start:hover{background:var(--accent-light)}
+.btn-pause{background:var(--warning);color:white}
+.btn-reset{background:var(--danger);color:white}
+.alarm-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.alarm-item{display:flex;justify-content:space-between;align-items:center;background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;padding:12px 16px}
+.alarm-item .time{font-family:'Courier New',monospace;font-size:20px;font-weight:700;color:var(--accent-light)}
+.alarm-item .label{color:var(--text-muted);font-size:13px;margin-left:12px}
+.alarm-inputs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.alarm-inputs input{background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text-primary);outline:none;font-size:14px}
+.alarm-inputs input:focus{border-color:var(--accent)}
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.cal-header button{background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-secondary);width:36px;height:36px;border-radius:8px;cursor:pointer;transition:0.2s}
+.cal-header button:hover{background:var(--bg-hover);color:white}
+.cal-header span{font-size:18px;font-weight:700;color:var(--accent-light)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-grid .day-label{text-align:center;font-size:12px;font-weight:700;color:var(--accent);padding:8px 0}
+.cal-grid .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:14px;color:var(--text-secondary);cursor:pointer;transition:0.2s;position:relative}
+.cal-grid .cal-day:hover{background:var(--bg-hover)}
+.cal-grid .cal-day.other-month{color:#2d5a2d}
+.cal-grid .cal-day.today{background:var(--accent);color:white;font-weight:700}
+.cal-grid .cal-day.has-event::after{content:'';position:absolute;bottom:4px;width:4px;height:4px;background:var(--accent-light);border-radius:50%}
+.event-input{display:flex;gap:8px;margin-top:12px}
+.event-input input{flex:1}
+.events-display{margin-top:12px}
+.event-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(34,197,94,0.1);border:1px solid var(--border);padding:6px 12px;border-radius:20px;font-size:12px;color:var(--text-secondary);margin:4px 4px 0 0}
+.event-chip button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
+.empty-state i{font-size:48px;margin-bottom:16px;opacity:0.5}
+.empty-state p{font-size:16px}
+.mobile-menu-btn{display:none;background:none;border:none;color:var(--text-secondary);font-size:20px;cursor:pointer}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main-content{margin-left:0;padding:16px}.video-grid{grid-template-columns:1fr}.tools-grid{grid-template-columns:1fr}.search-bar{display:none}.timer-display{font-size:42px}.mobile-menu-btn{display:block}}
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:3000;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--bg-secondary);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:14px 20px;color:var(--text-primary);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,0.4);animation:slideIn 0.3s ease;display:flex;align-items:center;gap:10px;min-width:280px}
+.toast.error{border-left-color:var(--danger)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div style="display:flex;align-items:center;gap:12px;">
+<button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+<div class="logo-area" onclick="showSection('home')">
+<div class="logo-icon"><i class="fas fa-play"></i></div>
+<span class="logo-text">StudyTube</span>
+</div>
+</div>
+<div class="search-bar">
+<input type="text" id="searchInput" placeholder="Search study videos, topics, lectures..." onkeypress="if(event.key==='Enter')searchYouTube()">
+<button class="search-btn" onclick="searchYouTube()"><i class="fas fa-search"></i></button>
+</div>
+<div class="nav-right">
+<div class="clock-display" id="navClock">00:00:00</div>
+<div class="user-avatar">S</div>
+</div>
+</nav>
+
+<div class="app-layout">
+<aside class="sidebar" id="sidebar">
+<div class="nav-item active" onclick="showSection('home')" data-section="home"><i class="fas fa-home"></i><span>Home</span></div>
+<div class="nav-item" onclick="showSection('notes')" data-section="notes"><i class="fas fa-folder-open"></i><span>Exam Notes</span></div>
+<div class="nav-item" onclick="showSection('notepad')" data-section="notepad"><i class="fas fa-sticky-note"></i><span>Notepad</span></div>
+<div class="nav-item" onclick="showSection('syllabus')" data-section="syllabus"><i class="fas fa-list-check"></i><span>Syllabus Writer</span></div>
+<div class="nav-item" onclick="showSection('tools')" data-section="tools"><i class="fas fa-toolbox"></i><span>Study Tools</span></div>
+<div class="nav-item" onclick="showSection('saved')" data-section="saved"><i class="fas fa-bookmark"></i><span>Saved Lectures</span></div>
+<div class="sidebar-divider"></div>
+<div class="sidebar-section-title">Quick Calendar</div>
+<div class="mini-cal">
+<div class="mini-cal-header"><span id="miniCalMonth">Month</span><span id="miniCalYear" style="color:#4ade80;font-size:12px;">2024</span></div>
+<div class="mini-cal-grid" id="miniCalGrid"></div>
+</div>
+</aside>
+
+<main class="main-content">
+<div class="section active" id="section-home">
+<div class="hero-banner"><h1>Welcome to StudyTube, sir</h1><p>Your all-in-one study companion. Search for lectures, organize notes, and boost productivity.</p></div>
+<div class="chips-row" id="categoryChips">
+<div class="chip active" onclick="filterCategory('all',this)">All</div>
+<div class="chip" onclick="filterCategory('math',this)">Mathematics</div>
+<div class="chip" onclick="filterCategory('science',this)">Science</div>
+<div class="chip" onclick="filterCategory('programming',this)">Programming</div>
+<div class="chip" onclick="filterCategory('history',this)">History</div>
+<div class="chip" onclick="filterCategory('language',this)">Languages</div>
+<div class="chip" onclick="filterCategory('music',this)">Study Music</div>
+</div>
+<div class="video-grid" id="videoGrid"></div>
+</div>
+
+<div class="section" id="section-notes">
+<div class="page-header"><h2><i class="fas fa-folder-open" style="color:var(--accent);margin-right:10px;"></i>Exam Preparation Notes</h2><button class="btn-sm btn-primary" onclick="createFolder()"><i class="fas fa-plus"></i> New Folder</button></div>
+<div class="folder-grid" id="folderGrid"></div>
+</div>
+
+<div class="section" id="section-folder">
+<div class="breadcrumb"><a onclick="showSection('notes')">Exam Notes</a><i class="fas fa-chevron-right" style="font-size:10px;"></i><span id="currentFolderName" style="color:var(--text-primary);font-weight:600;">Folder</span></div>
+<div class="page-header"><h3 id="folderViewTitle">Folder Notes</h3><button class="btn-sm btn-primary" onclick="createNoteInFolder()"><i class="fas fa-plus"></i> New Note</button></div>
+<div class="note-editor" id="folderNoteEditor" style="display:none;">
+<input type="text" id="folderNoteTitle" placeholder="Note title...">
+<div class="toolbar">
+<button onclick="formatNote('bold')"><i class="fas fa-bold"></i></button>
+<button onclick="formatNote('italic')"><i class="fas fa-italic"></i></button>
+<button onclick="formatNote('underline')"><i class="fas fa-underline"></i></button>
+<button onclick="formatNote('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
+<button onclick="formatNote('insertOrderedList')"><i class="fas fa-list-ol"></i></button>
+<select onchange="formatNote('fontSize',this.value)"><option value="3">Normal</option><option value="5">Large</option><option value="7">Huge</option></select>
+</div>
+<div id="folderNoteBody" contenteditable="true" style="min-height:150px;padding:12px;background:var(--bg-secondary);border-radius:8px;border:1px solid var(--border);outline:none;" placeholder="Write your note..."></div>
+<div style="display:flex;gap:8px;margin-top:12px;"><button class="btn-sm btn-primary" onclick="saveFolderNote()">Save Note</button><button class="btn-sm btn-secondary" onclick="cancelFolderNote()">Cancel</button></div>
+</div>
+<div class="notes-list" id="folderNotesList"></div>
+</div>
+
+<div class="section" id="section-notepad">
+<div class="page-header"><h2><i class="fas fa-sticky-note" style="color:var(--accent);margin-right:10px;"></i>Quick Notepad</h2><div style="display:flex;gap:8px;"><button class="btn-sm btn-danger" onclick="clearNotepad()"><i class="fas fa-trash"></i> Clear</button><button class="btn-sm btn-primary" onclick="saveNotepad()"><i class="fas fa-save"></i> Save Note</button></div></div>
+<div class="notepad-container">
+<div class="notepad-toolbar">
+<button onclick="formatPad('bold')" title="Bold"><i class="fas fa-bold"></i></button>
+<button onclick="formatPad('italic')" title="Italic"><i class="fas fa-italic"></i></button>
+<button onclick="formatPad('underline')" title="Underline"><i class="fas fa-underline"></i></button>
+<button onclick="formatPad('strikeThrough')" title="Strikethrough"><i class="fas fa-strikethrough"></i></button>
+<button onclick="formatPad('insertUnorderedList')" title="Bullet List"><i class="fas fa-list-ul"></i></button>
+<button onclick="formatPad('insertOrderedList')" title="Numbered List"><i class="fas fa-list-ol"></i></button>
+<select onchange="formatPad('fontSize',this.value)"><option value="3">Normal</option><option value="5">Large</option><option value="7">Huge</option></select>
+<select onchange="formatPad('foreColor',this.value)"><option value="#f0fdf4">White</option><option value="#4ade80">Green</option><option value="#fbbf24">Yellow</option><option value="#f87171">Red</option><option value="#60a5fa">Blue</option></select>
+</div>
+<div id="notepadArea" contenteditable="true"></div>
+</div>
+<div style="margin-top:24px;"><h3 style="font-size:18px;font-weight:700;margin-bottom:12px;color:var(--accent-light);">Saved Notes</h3><div id="savedNotepadList" class="notes-list"></div></div>
+</div>
+
+<div class="section" id="section-syllabus">
+<div class="page-header"><h2><i class="fas fa-list-check" style="color:var(--accent);margin-right:10px;"></i>Syllabus Writer</h2><button class="btn-sm btn-primary" onclick="saveSyllabus()"><i class="fas fa-save"></i> Save Syllabus</button></div>
+<div class="syllabus-form">
+<div class="form-group"><label>Subject / Course Name</label><input type="text" id="syllabusSubject" placeholder="e.g., Advanced Calculus, Organic Chemistry..."></div>
+<div class="form-group"><label>Topics & Sub-topics (one per line)</label><textarea id="syllabusTopics" placeholder="1. Introduction and Overview&#10;2. Fundamental Concepts&#10;3. Advanced Theorems&#10;4. Practical Applications&#10;5. Revision and Practice"></textarea></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+<div class="form-group"><label>Estimated Duration</label><input type="text" id="syllabusDuration" placeholder="e.g., 12 weeks"></div>
+<div class="form-group"><label>Difficulty Level</label><select id="syllabusLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
+</div>
+</div>
+<div style="margin-top:24px;"><h3 style="font-size:18px;font-weight:700;margin-bottom:12px;color:var(--accent-light);">Saved Syllabi</h3><div id="syllabiList"></div></div>
+</div>
+
+<div class="section" id="section-tools">
+<div class="page-header"><h2><i class="fas fa-toolbox" style="color:var(--accent);margin-right:10px;"></i>Study Tools</h2></div>
+<div class="tools-grid">
+<div class="tool-card"><h3><i class="fas fa-calculator"></i> Calculator</h3><div class="calc-display" id="calcDisplay">0</div><div class="calc-buttons"><button class="calc-clear" onclick="calcClear()">C</button><button class="calc-op" onclick="calcInput('/')">÷</button><button class="calc-op" onclick="calcInput('*')">×</button><button class="calc-op" onclick="calcBack()">⌫</button><button class="calc-num" onclick="calcInput('7')">7</button><button class="calc-num" onclick="calcInput('8')">8</button><button class="calc-num" onclick="calcInput('9')">9</button><button class="calc-op" onclick="calcInput('-')">−</button><button class="calc-num" onclick="calcInput('4')">4</button><button class="calc-num" onclick="calcInput('5')">5</button><button class="calc-num" onclick="calcInput('6')">6</button><button class="calc-op" onclick="calcInput('+')">+</button><button class="calc-num" onclick="calcInput('1')">1</button><button class="calc-num" onclick="calcInput('2')">2</button><button class="calc-num" onclick="calcInput('3')">3</button><button class="calc-eq" onclick="calcEqual()">=</button><button class="calc-num" onclick="calcInput('0')" style="grid-column:span 2;">0</button><button class="calc-num" onclick="calcInput('.')">.</button></div></div>
+<div class="tool-card"><h3><i class="fas fa-hourglass-half"></i> Study Timer</h3><div class="timer-display" id="timerDisplay">25:00</div><div class="timer-presets"><button onclick="setTimer(25)">Pomodoro (25m)</button><button onclick="setTimer(5)">Short Break (5m)</button><button onclick="setTimer(15)">Long Break (15m)</button><button onclick="setTimer(50)">Deep Focus (50m)</button></div><div class="timer-controls"><button class="btn-start" onclick="startTimer()" id="timerStartBtn"><i class="fas fa-play"></i> Start</button><button class="btn-pause" onclick="pauseTimer()" id="timerPauseBtn" style="display:none;"><i class="fas fa-pause"></i> Pause</button><button class="btn-reset" onclick="resetTimer()"><i class="fas fa-redo"></i> Reset</button></div><div style="margin-top:16px;text-align:center;color:var(--text-muted);font-size:13px;">Completed sessions: <span id="sessionCount" style="color:var(--accent);font-weight:700;">0</span></div></div>
+<div class="tool-card"><h3><i class="fas fa-bell"></i> Alarm</h3><div class="alarm-inputs"><input type="time" id="alarmTimeInput"><input type="text" id="alarmLabelInput" placeholder="Alarm label (e.g., Study Session)"><button class="btn-sm btn-primary" onclick="addAlarm()"><i class="fas fa-plus"></i> Set</button></div><div class="alarm-list" id="alarmList"></div></div>
+<div class="tool-card"><h3><i class="fas fa-calendar-alt"></i> Calendar</h3><div class="cal-header"><button onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button><span id="fullCalMonthLabel">Month Year</span><button onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button></div><div class="cal-grid" id="fullCalGrid"></div><div class="event-input"><input type="text" id="eventText" placeholder="Add study event..."><button class="btn-sm btn-primary" onclick="addCalendarEvent()">Add</button></div><div class="events-display" id="eventsDisplay"></div></div>
+</div>
+</div>
+
+<div class="section" id="section-saved">
+<div class="page-header"><h2><i class="fas fa-bookmark" style="color:var(--accent);margin-right:10px;"></i>Saved Lectures</h2></div>
+<div class="video-grid" id="savedLecturesGrid"><div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-bookmark"></i><p>No saved lectures yet. Save lectures from the home page!</p></div></div>
+</div>
+</main>
+</div>
+
+<div class="modal-overlay" id="videoModal">
+<div class="modal-content">
+<div class="modal-header"><h3 id="modalVideoTitle">Video Title</h3><button class="modal-close" onclick="closeVideo()"><i class="fas fa-times"></i></button></div>
+<div class="video-player-wrap"><iframe id="videoFrame" allowfullscreen></iframe></div>
+<div class="modal-actions"><button class="btn-sm btn-primary" onclick="saveCurrentLecture()"><i class="fas fa-bookmark"></i> Save Lecture</button><button class="btn-sm btn-secondary" onclick="addVideoToNotes()"><i class="fas fa-sticky-note"></i> Add to Notes</button></div>
+</div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script>
+const defaultVideos=[
+{id:'jfKfPfyJRdk',title:'Lofi Study Beats - Focus Music',channel:'StudyTube Music',views:'24K watching',duration:'Live',category:'music',thumb:'https://img.youtube.com/vi/jfKfPfyJRdk/mqdefault.jpg'},
+{id:'Ke90Tje7VS0',title:'React JS Full Course 2024',channel:'Programming Hub',views:'1.2M views',duration:'12:45',category:'programming',thumb:'https://img.youtube.com/vi/Ke90Tje7VS0/mqdefault.jpg'},
+{id:'8mAITcNt710',title:'Harvard CS50 - Full Course',channel:'Harvard University',views:'5M views',duration:'2:15:30',category:'programming',thumb:'https://img.youtube.com/vi/8mAITcNt710/mqdefault.jpg'},
+{id:'p7HKvqRI_Bo',title:'Calculus 1 - Full Course',channel:'Math Academy',views:'890K views',duration:'45:20',category:'math',thumb:'https://img.youtube.com/vi/p7HKvqRI_Bo/mqdefault.jpg'},
+{id:'WQt0GDsL8ZU',title:'Biology Basics - Complete Guide',channel:'Science Lab',views:'2.1M views',duration:'1:30:00',category:'science',thumb:'https://img.youtube.com/vi/WQt0GDsL8ZU/mqdefault.jpg'},
+{id:'n3Dru5y3ROc',title:'World History - Crash Course',channel:'History Channel',views:'3.4M views',duration:'55:10',category:'history',thumb:'https://img.youtube.com/vi/n3Dru5y3ROc/mqdefault.jpg'},
+{id:'M7lc1UVf-VE',title:'Introduction to Python Programming',channel:'Code Academy',views:'1.5M views',duration:'1:00:00',category:'programming',thumb:'https://img.youtube.com/vi/M7lc1UVf-VE/mqdefault.jpg'},
+{id:'TtqZBBxZzq8',title:'Linear Algebra - Full Course',channel:'Math World',views:'750K views',duration:'1:45:00',category:'math',thumb:'https://img.youtube.com/vi/TtqZBBxZzq8/mqdefault.jpg'},
+{id:'QnQe0x5_dIg',title:'Chemistry: Periodic Table Explained',channel:'Science Daily',views:'1.1M views',duration:'38:20',category:'science',thumb:'https://img.youtube.com/vi/QnQe0x5_dIg/mqdefault.jpg'},
+{id:'e-5obm1G_FY',title:'Learn Spanish in 30 Minutes',channel:'Language Lab',views:'2.8M views',duration:'30:00',category:'language',thumb:'https://img.youtube.com/vi/e-5obm1G_FY/mqdefault.jpg'},
+{id:'5MgBikgcWnY',title:'Ancient Civilizations Documentary',channel:'History Hub',views:'920K views',duration:'1:20:00',category:'history',thumb:'https://img.youtube.com/vi/5MgBikgcWnY/mqdefault.jpg'},
+{id:'lTRiuFIWV54',title:'Study With Me - 2 Hour Session',channel:'StudyTube',views:'15K watching',duration:'Live',category:'music',thumb:'https://img.youtube.com/vi/lTRiuFIWV54/mqdefault.jpg'}
+];
+let videos=[...defaultVideos];
+let savedLectures=[];
+let folders=[
+{id:'math',name:'Mathematics',files:['Calculus Formulas.pdf','Algebra Cheat Sheet.pdf','Geometry Theorems.pdf']},
+{id:'science',name:'Science',files:['Physics Laws.pdf','Chemistry Periodic Table.pdf','Biology Diagrams.pdf']},
+{id:'programming',name:'Programming',files:['Python Basics.pdf','Data Structures.pdf','Algorithms Guide.pdf','Web Dev Roadmap.pdf']},
+{id:'history',name:'History',files:['World War II Notes.pdf','Ancient Rome.pdf']}
+];
+let folderNotes={};
+let notepadNotes=[];
+let syllabi=[];
+let currentVideoId=null;
+let currentVideoTitle='';
+let currentFolder=null;
+let timerInterval=null;
+let timerSeconds=1500;
+let timerRunning=false;
+let sessionsCompleted=0;
+let alarms=[];
+let calcExpr='';
+let calcLastOp=false;
+let calendarMonth=new Date().getMonth();
+let calendarYear=new Date().getFullYear();
+let calendarEvents={};
+
+function init(){
+renderVideos(videos);
+renderFolders();
+updateClock();
+setInterval(updateClock,1000);
+renderMiniCalendar();
+renderFullCalendar();
+loadFromStorage();
+renderSavedLectures();
+renderAlarms();
+renderNotepadNotes();
+renderSyllabi();
+checkAlarms();
+setInterval(checkAlarms,1000);
+}
+function updateClock(){
+const now=new Date();
+document.getElementById('navClock').textContent=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+}
+function showSection(section){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById('section-'+section).classList.add('active');
+document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+const nav=document.querySelector('.nav-item[data-section="'+section+'"]');
+if(nav)nav.classList.add('active');
+if(section==='tools')renderFullCalendar();
+if(window.innerWidth<=768)document.getElementById('sidebar').classList.remove('open');
+}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+function toast(msg,type='success'){
+const container=document.getElementById('toastContainer');
+const div=document.createElement('div');
+div.className='toast'+(type==='error'?' error':'');
+div.innerHTML='<i class="fas fa-'+(type==='error'?'exclamation-circle':'check-circle')+'"></i><span>'+msg+'</span>';
+container.appendChild(div);
+setTimeout(()=>div.remove(),3000);
+}
+
+function renderVideos(list){
+const grid=document.getElementById('videoGrid');
+if(list.length===0){
+grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);"><i class="fas fa-search" style="font-size:40px;margin-bottom:12px;display:block;opacity:0.5;"></i><p>No videos found.</p></div>';
+return;
+}
+grid.innerHTML=list.map(v=>`<div class="video-card" onclick="openVideo('${v.id}','${v.title.replace(/'/g,"\'")}')"><div class="video-thumb"><img src="${v.thumb}" alt="${v.title}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<i class=\'fas fa-play-circle\' style=\'font-size:48px;color:var(--accent)\'></i>'"><div class="play-overlay"><i class="fas fa-play-circle"></i></div><span class="video-duration">${v.duration}</span></div><div class="video-info"><div class="video-title">${v.title}</div><div class="video-meta"><span>${v.channel}</span><span style="font-size:8px;">•</span><span>${v.views}</span></div><div class="video-actions"><button class="btn-sm btn-secondary" onclick="event.stopPropagation();saveLecture('${v.id}','${v.title.replace(/'/g,"\'")}','${v.channel}','${v.thumb}')"><i class="fas fa-bookmark"></i> Save</button></div></div></div>`).join('');
+}
+function filterCategory(cat,el){
+document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+if(el)el.classList.add('active');
+if(cat==='all'){renderVideos(videos);return;}
+renderVideos(videos.filter(v=>v.category===cat));
+}
+function searchYouTube(){
+const q=document.getElementById('searchInput').value.trim().toLowerCase();
+if(!q){renderVideos(videos);return;}
+const filtered=videos.filter(v=>v.title.toLowerCase().includes(q)||v.channel.toLowerCase().includes(q)||v.category.includes(q));
+if(filtered.length>0){renderVideos(filtered);return;}
+const grid=document.getElementById('videoGrid');
+grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:40px;"><p style="color:var(--text-muted);margin-bottom:16px;">Showing YouTube search results for "${q}"</p><button class="btn-sm btn-primary" onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(q)}','_blank')"><i class="fas fa-external-link-alt"></i> Open in YouTube</button></div>`+[1,2,3,4,5,6].map(i=>`<div class="video-card" onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(q)}','_blank')"><div class="video-thumb" style="background:linear-gradient(135deg,#14532d,#064e3b);display:flex;align-items:center;justify-content:center;"><i class="fab fa-youtube" style="font-size:48px;color:#ff0000;"></i><span class="video-duration">YouTube</span></div><div class="video-info"><div class="video-title">${q} - Search Result ${i}</div><div class="video-meta"><span>YouTube</span><span style="font-size:8px;">•</span><span>Click to watch</span></div></div></div>`).join('');
+}
+function openVideo(id,title){
+currentVideoId=id;
+currentVideoTitle=title;
+document.getElementById('modalVideoTitle').textContent=title;
+document.getElementById('videoFrame').src='https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0';
+document.getElementById('videoModal').classList.add('active');
+document.body.style.overflow='hidden';
+}
+function closeVideo(){
+document.getElementById('videoModal').classList.remove('active');
+document.getElementById('videoFrame').src='';
+document.body.style.overflow='';
+}
+function saveCurrentLecture(){
+if(currentVideoId){
+const v=videos.find(x=>x.id===currentVideoId)||{id:currentVideoId,title:currentVideoTitle,channel:'YouTube',thumb:'https://img.youtube.com/vi/'+currentVideoId+'/mqdefault.jpg'};
+saveLecture(v.id,v.title,v.channel,v.thumb);
+}
+}
+function saveLecture(id,title,channel,thumb){
+if(savedLectures.find(l=>l.id===id)){toast('Already saved!','error');return;}
+savedLectures.push({id,title,channel,thumb,date:new Date().toLocaleDateString()});
+renderSavedLectures();
+saveToStorage();
+toast('Lecture saved!');
+}
+function renderSavedLectures(){
+const grid=document.getElementById('savedLecturesGrid');
+if(savedLectures.length===0){
+grid.innerHTML='<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-bookmark"></i><p>No saved lectures yet. Save lectures from the home page!</p></div>';
+return;
+}
+grid.innerHTML=savedLectures.map(l=>`<div class="video-card"><div class="video-thumb" onclick="openVideo('${l.id}','${l.title.replace(/'/g,"\'")}')"><img src="${l.thumb}" alt="${l.title}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.background='var(--bg-hover)';this.parentElement.innerHTML='<i class=\'fas fa-play-circle\' style=\'font-size:48px;color:var(--accent)\'></i>'"><div class="play-overlay"><i class="fas fa-play-circle"></i></div></div><div class="video-info"><div class="video-title">${l.title}</div><div class="video-meta"><span>${l.channel}</span><span style="font-size:8px;">•</span><span>Saved ${l.date}</span></div><div class="video-actions"><button class="btn-sm btn-secondary" onclick="openVideo('${l.id}','${l.title.replace(/'/g,"\'")}')"><i class="fas fa-play"></i> Watch</button><button class="btn-sm btn-danger" onclick="removeLecture('${l.id}')"><i class="fas fa-trash"></i></button></div></div></div>`).join('');
+}
+function removeLecture(id){
+savedLectures=savedLectures.filter(l=>l.id!==id);
+renderSavedLectures();
+saveToStorage();
+toast('Lecture removed');
+}
+function addVideoToNotes(){
+if(!currentVideoId)return;
+const note='<b>Video:</b> '+currentVideoTitle+'<br><a href="https://youtube.com/watch?v='+currentVideoId+'" target="_blank">https://youtube.com/watch?v='+currentVideoId+'</a><br><br>';
+document.getElementById('notepadArea').innerHTML+=note;
+toast('Added to notepad');
+}
+
+function renderFolders(){
+const grid=document.getElementById('folderGrid');
+grid.innerHTML=folders.map(f=>`<div class="folder-card" onclick="openFolder('${f.id}')"><div class="folder-icon"><i class="fas fa-folder"></i></div><h3>${f.name}</h3><p>${f.files.length} files</p><div class="folder-files">${f.files.slice(0,3).map(file=>`<span class="file-tag"><i class="fas fa-file-pdf"></i>${file}</span>`).join('')}${f.files.length>3?`<span class="file-tag">+${f.files.length-3} more</span>`:''}</div></div>`).join('');
+}
+function createFolder(){
+const name=prompt('Enter folder name:');
+if(!name)return;
+const id='folder_'+Date.now();
+folders.push({id,name,files:[]});
+renderFolders();
+saveToStorage();
+toast('Folder created');
+}
+function openFolder(id){
+const folder=folders.find(f=>f.id===id);
+if(!folder)return;
+currentFolder=id;
+document.getElementById('currentFolderName').textContent=folder.name;
+document.getElementById('folderViewTitle').textContent=folder.name+' Notes';
+showSection('folder');
+renderFolderNotes();
+}
+function createNoteInFolder(){
+document.getElementById('folderNoteEditor').style.display='block';
+document.getElementById('folderNoteTitle').value='';
+document.getElementById('folderNoteBody').innerHTML='';
+}
+function cancelFolderNote(){
+document.getElementById('folderNoteEditor').style.display='none';
+}
+function saveFolderNote(){
+const title=document.getElementById('folderNoteTitle').value.trim();
+const body=document.getElementById('folderNoteBody').innerHTML;
+if(!title){toast('Please enter a title','error');return;}
+if(!folderNotes[currentFolder])folderNotes[currentFolder]=[];
+folderNotes[currentFolder].push({id:Date.now(),title,body,date:new Date().toLocaleString()});
+document.getElementById('folderNoteEditor').style.display='none';
+renderFolderNotes();
+saveToStorage();
+toast('Note saved!');
+}
+function renderFolderNotes(){
+const list=document.getElementById('folderNotesList');
+const notes=folderNotes[currentFolder]||[];
+if(notes.length===0){
+list.innerHTML='<div class="empty-state"><i class="fas fa-sticky-note"></i><p>No notes in this folder yet. Create your first note!</p></div>';
+return;
+}
+list.innerHTML=notes.map(n=>`<div class="note-item"><div class="note-item-content"><h4>${n.title}</h4><div style="color:var(--text-muted);font-size:13px;line-height:1.5;max-height:60px;overflow:hidden;">${n.body}</div><div class="note-item-date">${n.date}</div></div><div class="note-actions"><button class="btn-sm btn-secondary" onclick="viewFolderNote(${n.id})"><i class="fas fa-eye"></i></button><button class="btn-sm btn-danger" onclick="deleteFolderNote(${n.id})"><i class="fas fa-trash"></i></button></div></div>`).join('');
+}
+function viewFolderNote(id){
+const notes=folderNotes[currentFolder]||[];
+const note=notes.find(n=>n.id===id);
+if(!note)return;
+alert('Note: '+note.title+'\n\n'+note.body.replace(/<[^>]*>/g,''));
+}
+function deleteFolderNote(id){
+if(!confirm('Delete this note?'))return;
+folderNotes[currentFolder]=folderNotes[currentFolder].filter(n=>n.id!==id);
+renderFolderNotes();
+saveToStorage();
+toast('Note deleted');
+}
+function formatNote(cmd,val){
+document.execCommand(cmd,false,val);
+document.getElementById('folderNoteBody').focus();
+}
+
+function formatPad(cmd,val){
+document.execCommand(cmd,false,val);
+document.getElementById('notepadArea').focus();
+}
+function clearNotepad(){document.getElementById('notepadArea').innerHTML='';}
+function saveNotepad(){
+const content=document.getElementById('notepadArea').innerHTML;
+if(!content.trim()){toast('Notepad is empty','error');return;}
+const title='Note '+(notepadNotes.length+1);
+notepadNotes.push({id:Date.now(),title,content,date:new Date().toLocaleString()});
+renderNotepadNotes();
+saveToStorage();
+toast('Note saved!');
+}
+function renderNotepadNotes(){
+const list=document.getElementById('savedNotepadList');
+if(notepadNotes.length===0){list.innerHTML='<p style="color:var(--text-muted);text-align:center;padding:20px;">No saved notes yet.</p>';return;}
+list.innerHTML=notepadNotes.map((n,i)=>`<div class="note-item"><div class="note-item-content"><h4>${n.title}</h4><div style="color:var(--text-muted);font-size:13px;line-height:1.5;max-height:60px;overflow:hidden;">${n.content}</div><div class="note-item-date">${n.date}</div></div><div class="note-actions"><button class="btn-sm btn-secondary" onclick="loadNotepad(${i})"><i class="fas fa-edit"></i></button><button class="btn-sm btn-danger" onclick="deleteNotepad(${i})"><i class="fas fa-trash"></i></button></div></div>`).join('');
+}
+function loadNotepad(index){
+document.getElementById('notepadArea').innerHTML=notepadNotes[index].content;
+}
+function deleteNotepad(index){
+if(!confirm('Delete this note?'))return;
+notepadNotes.splice(index,1);
+renderNotepadNotes();
+saveToStorage();
+toast('Note deleted');
+}
+
+function saveSyllabus(){
+const subject=document.getElementById('syllabusSubject').value.trim();
+const topics=document.getElementById('syllabusTopics').value.trim();
+const duration=document.getElementById('syllabusDuration').value.trim();
+const level=document.getElementById('syllabusLevel').value;
+if(!subject||!topics){toast('Please fill subject and topics','error');return;}
+syllabi.push({id:Date.now(),subject,topics,duration,level,date:new Date().toLocaleDateString()});
+renderSyllabi();
+saveToStorage();
+document.getElementById('syllabusSubject').value='';
+document.getElementById('syllabusTopics').value='';
+document.getElementById('syllabusDuration').value='';
+toast('Syllabus saved!');
+}
+function renderSyllabi(){
+const list=document.getElementById('syllabiList');
+if(syllabi.length===0){list.innerHTML='<p style="color:var(--text-muted);text-align:center;padding:20px;">No syllabi saved yet.</p>';return;}
+list.innerHTML=syllabi.map((s,i)=>`<div class="syllabus-card"><h4>${s.subject}</h4><div class="topics-preview">${s.topics.substring(0,200)}${s.topics.length>200?'...':''}</div><div class="meta"><span><i class="fas fa-clock"></i> ${s.duration||'Not set'}</span><span><i class="fas fa-signal"></i> ${s.level}</span><span><i class="fas fa-calendar"></i> ${s.date}</span><button class="btn-sm btn-secondary" onclick="viewSyllabus(${i})" style="margin-left:auto;"><i class="fas fa-eye"></i> View</button><button class="btn-sm btn-danger" onclick="deleteSyllabus(${i})"><i class="fas fa-trash"></i></button></span></div></div>`).join('');
+}
+function viewSyllabus(index){
+const s=syllabi[index];
+alert('Syllabus: '+s.subject+'\nLevel: '+s.level+'\nDuration: '+(s.duration||'Not set')+'\n\nTopics:\n'+s.topics);
+}
+function deleteSyllabus(index){
+if(!confirm('Delete this syllabus?'))return;
+syllabi.splice(index,1);
+renderSyllabi();
+saveToStorage();
+toast('Syllabus deleted');
+}
+
+function calcClear(){calcExpr='';calcLastOp=false;document.getElementById('calcDisplay').textContent='0';}
+function calcInput(val){
+if(calcLastOp&&'+-*/'.includes(val)){calcLastOp=false;}
+if(calcLastOp&&'0123456789.'.includes(val)){calcExpr='';calcLastOp=false;}
+calcExpr+=val;
+document.getElementById('calcDisplay').textContent=calcExpr||'0';
+}
+function calcBack(){calcExpr=calcExpr.slice(0,-1);document.getElementById('calcDisplay').textContent=calcExpr||'0';}
+function calcEqual(){
+try{const res=Function('"use strict";return ('+calcExpr+')')();calcExpr=String(res);calcLastOp=true;document.getElementById('calcDisplay').textContent=calcExpr;}catch{document.getElementById('calcDisplay').textContent='Error';calcExpr='';}
+}
+
+function setTimer(min){pauseTimer();timerSeconds=min*60;updateTimerDisplay();}
+function updateTimerDisplay(){const m=Math.floor(timerSeconds/60).toString().padStart(2,'0');const s=(timerSeconds%60).toString().padStart(2,'0');document.getElementById('timerDisplay').textContent=m+':'+s;}
+function startTimer(){if(timerRunning)return;timerRunning=true;document.getElementById('timerStartBtn').style.display='none';document.getElementById('timerPauseBtn').style.display='block';timerInterval=setInterval(()=>{if(timerSeconds>0){timerSeconds--;updateTimerDisplay();}else{pauseTimer();sessionsCompleted++;document.getElementById('sessionCount').textContent=sessionsCompleted;toast('Timer finished!');new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play().catch(()=>{});}},1000);}
+function pauseTimer(){timerRunning=false;clearInterval(timerInterval);document.getElementById('timerStartBtn').style.display='block';document.getElementById('timerPauseBtn').style.display='none';}
+function resetTimer(){pauseTimer();timerSeconds=1500;updateTimerDisplay();}
+
+function addAlarm(){
+const time=document.getElementById('alarmTimeInput').value;
+const label=document.getElementById('alarmLabelInput').value.trim()||'Alarm';
+if(!time){toast('Please set a time','error');return;}
+alarms.push({id:Date.now(),time,label,active:true});
+renderAlarms();
+saveToStorage();
+document.getElementById('alarmTimeInput').value='';
+document.getElementById('alarmLabelInput').value='';
+toast('Alarm set for '+time);
+}
+function renderAlarms(){
+const list=document.getElementById('alarmList');
+if(alarms.length===0){list.innerHTML='<p style="color:var(--text-muted);text-align:center;padding:10px;">No alarms set.</p>';return;}
+list.innerHTML=alarms.map(a=>`<div class="alarm-item"><div><span class="time">${a.time}</span><span class="label">${a.label}</span></div><button class="btn-sm btn-danger" onclick="deleteAlarm(${a.id})"><i class="fas fa-trash"></i></button></div>`).join('');
+}
+function deleteAlarm(id){alarms=alarms.filter(a=>a.id!==id);renderAlarms();saveToStorage();toast('Alarm removed');}
+function checkAlarms(){
+const now=new Date();
+const t=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+alarms.forEach(a=>{if(a.active&&a.time+':00'===t){a.active=false;toast('ALARM: '+a.label);new Audio('https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg').play().catch(()=>{});}});
+}
+
+function renderMiniCalendar(){
+const now=new Date();
+document.getElementById('miniCalMonth').textContent=now.toLocaleString('default',{month:'short'});
+document.getElementById('miniCalYear').textContent=now.getFullYear();
+const firstDay=new Date(now.getFullYear(),now.getMonth(),1).getDay();
+const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+const today=now.getDate();
+let html='';
+for(let i=0;i<firstDay;i++)html+='<span></span>';
+for(let d=1;d<=daysInMonth;d++){const cls=d===today?'today':'day';html+=`<span class="${cls}">${d}</span>`;}
+document.getElementById('miniCalGrid').innerHTML=html;
+}
+function renderFullCalendar(){
+const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+document.getElementById('fullCalMonthLabel').textContent=monthNames[calendarMonth]+' '+calendarYear;
+const firstDay=new Date(calendarYear,calendarMonth,1).getDay();
+const daysInMonth=new Date(calendarYear,calendarMonth+1,0).getDate();
+const prevDays=new Date(calendarYear,calendarMonth,0).getDate();
+const today=new Date();
+const isCurrent=today.getMonth()===calendarMonth&&today.getFullYear()===calendarYear;
+let html='<div class="day-label">Su</div><div class="day-label">Mo</div><div class="day-label">Tu</div><div class="day-label">We</div><div class="day-label">Th</div><div class="day-label">Fr</div><div class="day-label">Sa</div>';
+for(let i=firstDay-1;i>=0;i--)html+=`<div class="cal-day other-month">${prevDays-i}</div>`;
+for(let d=1;d<=daysInMonth;d++){const cls=(isCurrent&&d===today.getDate()?'today ':'')+(calendarEvents[calendarYear+'-'+(calendarMonth+1)+'-'+d]?'has-event':'');html+=`<div class="cal-day ${cls}">${d}</div>`;}
+const rem=(firstDay+daysInMonth)%7;
+if(rem>0)for(let i=1;i<=7-rem;i++)html+=`<div class="cal-day other-month">${i}</div>`;
+document.getElementById('fullCalGrid').innerHTML=html;
+renderEvents();
+}
+function changeMonth(d){calendarMonth+=d;if(calendarMonth>11){calendarMonth=0;calendarYear++;}if(calendarMonth<0){calendarMonth=11;calendarYear--;}renderFullCalendar();}
+function addCalendarEvent(){
+const text=document.getElementById('eventText').value.trim();
+if(!text)return;
+const key=calendarYear+'-'+(calendarMonth+1)+'-'+new Date().getDate();
+if(!calendarEvents[key])calendarEvents[key]=[];
+calendarEvents[key].push(text);
+document.getElementById('eventText').value='';
+renderFullCalendar();
+saveToStorage();
+toast('Event added');
+}
+function renderEvents(){
+const disp=document.getElementById('eventsDisplay');
+const all=[];
+Object.keys(calendarEvents).forEach(k=>{calendarEvents[k].forEach((e,i)=>{all.push({key:k,text:e,index:i});});});
+if(all.length===0){disp.innerHTML='';return;}
+disp.innerHTML=all.map(e=>`<div class="event-chip"><i class="fas fa-calendar-check"></i>${e.text}<button onclick="deleteEvent('${e.key}',${e.index})">×</button></div>`).join('');
+}
+function deleteEvent(key,index){calendarEvents[key].splice(index,1);if(calendarEvents[key].length===0)delete calendarEvents[key];renderFullCalendar();saveToStorage();}
+
+function saveToStorage(){
+try{localStorage.setItem('studyTubeData',JSON.stringify({savedLectures,folders,folderNotes,notepadNotes,syllabi,alarms,calendarEvents,sessionsCompleted}));}catch(e){}
+}
+function loadFromStorage(){
+try{const data=JSON.parse(localStorage.getItem('studyTubeData'));if(!data)return;
+if(data.savedLectures)savedLectures=data.savedLectures;
+if(data.folders)folders=data.folders;
+if(data.folderNotes)folderNotes=data.folderNotes;
+if(data.notepadNotes)notepadNotes=data.notepadNotes;
+if(data.syllabi)syllabi=data.syllabi;
+if(data.alarms)alarms=data.alarms;
+if(data.calendarEvents)calendarEvents=data.calendarEvents;
+if(data.sessionsCompleted)sessionsCompleted=data.sessionsCompleted;
+}catch(e){}
+}
+
+window.addEventListener('load',init);
+window.addEventListener('keydown',e=>{if(e.key==='Escape')closeVideo();});
+</script>
+</body>
+</html>
